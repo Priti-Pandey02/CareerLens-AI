@@ -1,0 +1,6 @@
+fastapi
+uvicorn[standard]
+PyMuPDF
+scikit-learn
+python-multipart
+python-dotenv
