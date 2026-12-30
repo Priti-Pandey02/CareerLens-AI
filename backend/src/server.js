@@ -28,6 +28,9 @@ function sleep(ms) {
 async function connectWithRetry() {
     for (let attempt = 1; attempt <= MAX_DB_RETRIES; attempt += 1) {
         try {
+            console.log(
+                `Connecting to MongoDB (attempt ${attempt}/${MAX_DB_RETRIES})...`
+            );
             await connectDB();
             return;
         } catch (error) {

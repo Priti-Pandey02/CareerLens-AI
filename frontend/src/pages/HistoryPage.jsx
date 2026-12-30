@@ -10,6 +10,7 @@ import {
   Plus,
   Trash2,
 } from 'lucide-react'
+import Button from '../components/Button'
 import { deleteAnalysis, getAnalyses } from '../services/analysisService'
 
 const PAGE_LIMIT = 8
@@ -21,6 +22,19 @@ function formatDate(dateString) {
     month: 'short',
     day: 'numeric',
   })
+}
+
+function getScoreBadgeClasses(score, available) {
+  if (!available || score === null || score === undefined) {
+    return 'border-slate-200 bg-slate-100 text-slate-600'
+  }
+  if (score >= 70) {
+    return 'border-emerald-200 bg-emerald-50 text-emerald-700'
+  }
+  if (score >= 45) {
+    return 'border-amber-200 bg-amber-50 text-amber-700'
+  }
+  return 'border-rose-200 bg-rose-50 text-rose-700'
 }
 
 function HistoryPage() {
@@ -117,25 +131,25 @@ function HistoryPage() {
     <div className="space-y-6">
       <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900">
+          <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
             Saved Analysis History
           </h1>
           <p className="mt-1 text-sm text-slate-600">
             Review or manage your previous resume-to-job evaluations.
           </p>
         </div>
-        <Link
-          to="/analyze"
-          className="inline-flex w-fit items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-indigo-700"
-        >
+        <Button to="/analyze" className="w-fit">
           <Plus className="h-4 w-4" aria-hidden="true" />
           New Analysis
-        </Link>
+        </Button>
       </div>
 
       {error && (
         <div className="flex items-start gap-2.5 rounded-lg border border-rose-200 bg-rose-50 p-3.5 text-sm text-rose-700">
-          <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-rose-600" aria-hidden="true" />
+          <AlertCircle
+            className="mt-0.5 h-4 w-4 shrink-0 text-rose-600"
+            aria-hidden="true"
+          />
           <span>{error}</span>
         </div>
       )}
@@ -143,7 +157,10 @@ function HistoryPage() {
       {loading ? (
         <div className="flex min-h-[35vh] items-center justify-center rounded-2xl border border-slate-200 bg-white">
           <div className="flex items-center gap-2.5 text-sm font-medium text-slate-600">
-            <Loader2 className="h-5 w-5 animate-spin text-indigo-600" aria-hidden="true" />
+            <Loader2
+              className="h-5 w-5 animate-spin text-indigo-600"
+              aria-hidden="true"
+            />
             Loading analysis history...
           </div>
         </div>
@@ -159,13 +176,10 @@ function HistoryPage() {
             Upload your PDF resume and a job description to generate your first
             match report.
           </p>
-          <Link
-            to="/analyze"
-            className="mt-5 inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700"
-          >
+          <Button to="/analyze" className="mt-5">
             <Plus className="h-4 w-4" aria-hidden="true" />
             Run Your First Analysis
-          </Link>
+          </Button>
         </div>
       ) : (
         <div className="space-y-4">
@@ -173,13 +187,17 @@ function HistoryPage() {
             {analyses.map((item) => {
               const isConfirming = confirmDeleteId === item._id
               const isDeleting = deletingId === item._id
+              const scoreLabel =
+                item.overallScoreAvailable && item.matchScore !== null
+                  ? `${item.matchScore}% Match`
+                  : 'Score Unavailable'
 
               return (
                 <div
                   key={item._id}
-                  className="flex flex-col justify-between gap-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:flex-row sm:items-center"
+                  className="flex flex-col justify-between gap-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition-colors hover:border-slate-300 sm:flex-row sm:items-center"
                 >
-                  <div className="space-y-1.5">
+                  <div className="space-y-2">
                     <div className="flex flex-wrap items-center gap-2.5">
                       <Link
                         to={`/history/${item._id}`}
@@ -187,20 +205,20 @@ function HistoryPage() {
                       >
                         {item.jobTitle || 'Untitled Role'}
                       </Link>
+                      <span
+                        className={`rounded-full border px-2.5 py-0.5 text-xs font-semibold ${getScoreBadgeClasses(
+                          item.matchScore,
+                          item.overallScoreAvailable
+                        )}`}
+                      >
+                        {scoreLabel}
+                      </span>
                       <span className="text-xs text-slate-400">
                         {formatDate(item.createdAt)}
                       </span>
                     </div>
 
                     <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate-600">
-                      <span>
-                        Match:{' '}
-                        <strong className="text-slate-900">
-                          {item.overallScoreAvailable && item.matchScore !== null
-                            ? `${item.matchScore}%`
-                            : 'Unavailable'}
-                        </strong>
-                      </span>
                       <span>
                         Skill Coverage:{' '}
                         <strong className="text-slate-900">
@@ -227,42 +245,46 @@ function HistoryPage() {
                   </div>
 
                   <div className="flex flex-wrap items-center gap-2">
-                    <Link
+                    <Button
                       to={`/history/${item._id}`}
-                      className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50"
+                      variant="secondary"
+                      size="sm"
                     >
-                      <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
-                      View
-                    </Link>
+                      <ExternalLink
+                        className="h-3.5 w-3.5"
+                        aria-hidden="true"
+                      />
+                      View Report
+                    </Button>
 
                     {isConfirming ? (
                       <div className="flex items-center gap-1.5">
-                        <button
-                          type="button"
+                        <Button
+                          variant="danger"
+                          size="sm"
                           disabled={isDeleting}
                           onClick={() => handleDelete(item._id)}
-                          className="inline-flex items-center gap-1 rounded-lg bg-rose-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-rose-700 disabled:opacity-60"
                         >
                           {isDeleting ? 'Deleting...' : 'Confirm'}
-                        </button>
-                        <button
-                          type="button"
+                        </Button>
+                        <Button
+                          variant="secondary"
+                          size="sm"
                           disabled={isDeleting}
                           onClick={() => setConfirmDeleteId(null)}
-                          className="rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs font-medium text-slate-600 hover:bg-slate-50"
                         >
                           Cancel
-                        </button>
+                        </Button>
                       </div>
                     ) : (
-                      <button
-                        type="button"
+                      <Button
+                        variant="dangerSoft"
+                        size="sm"
                         onClick={() => setConfirmDeleteId(item._id)}
-                        className="inline-flex items-center gap-1.5 rounded-lg border border-rose-200 bg-rose-50 px-3 py-1.5 text-xs font-medium text-rose-700 hover:bg-rose-100"
                       >
                         <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                         Delete
-                      </button>
+                      </Button>
                     )}
                   </div>
                 </div>
@@ -273,30 +295,32 @@ function HistoryPage() {
           {pagination.totalPages > 1 && (
             <div className="flex items-center justify-between rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm">
               <span className="text-slate-600">
-                Page {pagination.page} of {pagination.totalPages} ({pagination.total}{' '}
-                total)
+                Page {pagination.page} of {pagination.totalPages} (
+                {pagination.total} total)
               </span>
               <div className="flex items-center gap-2">
-                <button
-                  type="button"
+                <Button
+                  variant="secondary"
+                  size="sm"
                   disabled={page <= 1}
                   onClick={() => handlePageChange(Math.max(1, page - 1))}
-                  className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   <ChevronLeft className="h-4 w-4" aria-hidden="true" />
                   Previous
-                </button>
-                <button
-                  type="button"
+                </Button>
+                <Button
+                  variant="secondary"
+                  size="sm"
                   disabled={page >= pagination.totalPages}
                   onClick={() =>
-                    handlePageChange(Math.min(pagination.totalPages, page + 1))
+                    handlePageChange(
+                      Math.min(pagination.totalPages, page + 1)
+                    )
                   }
-                  className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   Next
                   <ChevronRight className="h-4 w-4" aria-hidden="true" />
-                </button>
+                </Button>
               </div>
             </div>
           )}

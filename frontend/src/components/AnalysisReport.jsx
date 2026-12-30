@@ -31,8 +31,26 @@ function formatDate(dateString) {
   })
 }
 
+function ScoreProgressBar({ value, available, barClass = 'bg-indigo-600' }) {
+  const safeWidth =
+    available && typeof value === 'number'
+      ? Math.max(0, Math.min(100, value))
+      : 0
+
+  return (
+    <div className="mt-3 h-2 w-full overflow-hidden rounded-full bg-slate-200">
+      <div
+        className={`h-full rounded-full transition-all ${
+          available ? barClass : 'bg-slate-300'
+        }`}
+        style={{ width: `${safeWidth}%` }}
+      />
+    </div>
+  )
+}
+
 /**
- * Displays a complete resume-vs-job analysis result including scores,
+ * Displays a complete resume-vs-job analysis result including visual scorecards,
  * matched/missing/related skills, recommendations, and PDF metadata.
  */
 function AnalysisReport({ analysis }) {
@@ -59,48 +77,64 @@ function AnalysisReport({ analysis }) {
 
   return (
     <div className="space-y-6">
-      {/* Summary Header */}
-      <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+      {/* Summary Header & Scorecards */}
+      <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
         <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
           <div>
-            <h2 className="text-xl font-bold text-slate-900">{jobTitle}</h2>
+            <p className="text-xs font-semibold uppercase tracking-wider text-indigo-600">
+              Match Report
+            </p>
+            <h2 className="mt-1 text-xl font-bold text-slate-900 sm:text-2xl">
+              {jobTitle}
+            </h2>
             <p className="mt-1 text-sm text-slate-500">
-              {createdAt ? `Analyzed on ${formatDate(createdAt)}` : 'Analysis Summary'}
+              {createdAt
+                ? `Analyzed on ${formatDate(createdAt)}`
+                : 'Analysis Summary'}
               {metadata?.pageCount
                 ? ` · ${metadata.pageCount} page${metadata.pageCount > 1 ? 's' : ''} · ${metadata.wordCount} words`
                 : ''}
             </p>
           </div>
-          <span className="inline-flex w-fit items-center gap-1.5 rounded-full border border-indigo-100 bg-indigo-50 px-3 py-1 text-xs font-medium text-indigo-700">
+          <span className="inline-flex w-fit items-center gap-1.5 rounded-full border border-indigo-100 bg-indigo-50 px-3.5 py-1.5 text-xs font-semibold text-indigo-700">
             <Target className="h-3.5 w-3.5" aria-hidden="true" />
             {matchedSkills.length} / {jobSkills.length} Required Skills Matched
           </span>
         </div>
 
-        {/* Score Cards */}
         <div className="mt-6 grid gap-4 sm:grid-cols-3">
           <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-4">
-            <p className="text-xs font-medium uppercase tracking-wide text-slate-500">
+            <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
               Overall Match Score
             </p>
-            <p className="mt-2 text-2xl font-bold text-slate-900">
+            <p className="mt-2 text-3xl font-bold text-slate-900">
               {formatScore(matchScore, overallScoreAvailable)}
             </p>
-            <p className="mt-1 text-xs text-slate-500">
+            <ScoreProgressBar
+              value={matchScore}
+              available={overallScoreAvailable}
+              barClass="bg-indigo-600"
+            />
+            <p className="mt-2 text-xs text-slate-500">
               {overallScoreAvailable
-                ? 'Weighted: 60% skill coverage + 40% text similarity'
+                ? '60% skill coverage + 40% text similarity'
                 : overallScoreNote || 'Unavailable without recognized job skills'}
             </p>
           </div>
 
           <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-4">
-            <p className="text-xs font-medium uppercase tracking-wide text-slate-500">
+            <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
               Skill Coverage
             </p>
-            <p className="mt-2 text-2xl font-bold text-slate-900">
+            <p className="mt-2 text-3xl font-bold text-slate-900">
               {formatScore(skillCoverage, skillCoverageAvailable)}
             </p>
-            <p className="mt-1 text-xs text-slate-500">
+            <ScoreProgressBar
+              value={skillCoverage}
+              available={skillCoverageAvailable}
+              barClass="bg-emerald-600"
+            />
+            <p className="mt-2 text-xs text-slate-500">
               {skillCoverageAvailable
                 ? `${matchedSkills.length} of ${jobSkills.length} recognized JD skills`
                 : skillCoverageNote || 'No recognized technical skills in JD'}
@@ -108,21 +142,29 @@ function AnalysisReport({ analysis }) {
           </div>
 
           <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-4">
-            <p className="text-xs font-medium uppercase tracking-wide text-slate-500">
+            <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
               Text Similarity (TF-IDF)
             </p>
-            <p className="mt-2 text-2xl font-bold text-slate-900">
+            <p className="mt-2 text-3xl font-bold text-slate-900">
               {semanticSimilarity ?? 0}%
             </p>
-            <p className="mt-1 text-xs text-slate-500">
+            <ScoreProgressBar
+              value={semanticSimilarity ?? 0}
+              available={true}
+              barClass="bg-indigo-400"
+            />
+            <p className="mt-2 text-xs text-slate-500">
               Lexical cosine similarity baseline
             </p>
           </div>
         </div>
 
         {similarityMethodNote && (
-          <div className="mt-4 flex items-start gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-xs text-slate-600">
-            <Info className="mt-0.5 h-4 w-4 shrink-0 text-slate-400" aria-hidden="true" />
+          <div className="mt-5 flex items-start gap-2.5 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-xs leading-relaxed text-slate-600">
+            <Info
+              className="mt-0.5 h-4 w-4 shrink-0 text-slate-400"
+              aria-hidden="true"
+            />
             <span>{similarityMethodNote}</span>
           </div>
         )}
@@ -130,10 +172,12 @@ function AnalysisReport({ analysis }) {
 
       {/* Skills Breakdown */}
       <div className="grid gap-5 lg:grid-cols-3">
-        {/* Matched Skills */}
         <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
           <div className="flex items-center gap-2">
-            <CheckCircle2 className="h-5 w-5 text-emerald-600" aria-hidden="true" />
+            <CheckCircle2
+              className="h-5 w-5 text-emerald-600"
+              aria-hidden="true"
+            />
             <h3 className="text-sm font-semibold text-slate-900">
               Matched Skills ({matchedSkills.length})
             </h3>
@@ -156,7 +200,6 @@ function AnalysisReport({ analysis }) {
           )}
         </div>
 
-        {/* Missing Skills */}
         <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
           <div className="flex items-center gap-2">
             <XCircle className="h-5 w-5 text-rose-600" aria-hidden="true" />
@@ -182,7 +225,6 @@ function AnalysisReport({ analysis }) {
           )}
         </div>
 
-        {/* Related Skills */}
         <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
           <div className="flex items-center gap-2">
             <Link2 className="h-5 w-5 text-amber-600" aria-hidden="true" />
@@ -250,7 +292,10 @@ function AnalysisReport({ analysis }) {
           </ul>
         ) : (
           <div className="mt-4 flex items-center gap-2 text-sm text-slate-500">
-            <AlertTriangle className="h-4 w-4 text-slate-400" aria-hidden="true" />
+            <AlertTriangle
+              className="h-4 w-4 text-slate-400"
+              aria-hidden="true"
+            />
             <span>No recommendations available for this analysis.</span>
           </div>
         )}

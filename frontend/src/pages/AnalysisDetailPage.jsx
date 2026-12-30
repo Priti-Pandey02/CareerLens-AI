@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react'
-import { Link, useParams } from 'react-router-dom'
-import { AlertCircle, ArrowLeft, Loader2 } from 'lucide-react'
+import { AlertCircle, ArrowLeft, Loader2, Plus } from 'lucide-react'
 import AnalysisReport from '../components/AnalysisReport'
+import Button from '../components/Button'
 import { getAnalysisById } from '../services/analysisService'
+import { useParams } from 'react-router-dom'
 
 function AnalysisDetailPage() {
   const { id } = useParams()
@@ -40,24 +41,33 @@ function AnalysisDetailPage() {
 
   return (
     <div className="space-y-6">
-      <Link
-        to="/history"
-        className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-600 hover:text-slate-900"
-      >
-        <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-        Back to History
-      </Link>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <Button to="/history" variant="secondary" size="sm">
+          <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+          Back to History
+        </Button>
+        <Button to="/analyze" size="sm">
+          <Plus className="h-4 w-4" aria-hidden="true" />
+          New Analysis
+        </Button>
+      </div>
 
       {loading ? (
         <div className="flex min-h-[35vh] items-center justify-center rounded-2xl border border-slate-200 bg-white">
           <div className="flex items-center gap-2.5 text-sm font-medium text-slate-600">
-            <Loader2 className="h-5 w-5 animate-spin text-indigo-600" aria-hidden="true" />
+            <Loader2
+              className="h-5 w-5 animate-spin text-indigo-600"
+              aria-hidden="true"
+            />
             Loading analysis report...
           </div>
         </div>
       ) : error ? (
         <div className="flex items-start gap-2.5 rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-700">
-          <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-rose-600" aria-hidden="true" />
+          <AlertCircle
+            className="mt-0.5 h-4 w-4 shrink-0 text-rose-600"
+            aria-hidden="true"
+          />
           <span>{error}</span>
         </div>
       ) : (

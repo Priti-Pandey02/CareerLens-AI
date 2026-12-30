@@ -1,5 +1,4 @@
 import { useState } from 'react'
-import { Link } from 'react-router-dom'
 import {
   AlertCircle,
   FileUp,
@@ -8,9 +7,12 @@ import {
   Sparkles,
 } from 'lucide-react'
 import AnalysisReport from '../components/AnalysisReport'
+import Button from '../components/Button'
+import FormField, { INPUT_CLASSES } from '../components/FormField'
 import { createAnalysis } from '../services/analysisService'
 
 const MAX_PDF_SIZE_BYTES = 5 * 1024 * 1024
+const MAX_JD_LENGTH = 20000
 
 function AnalyzePage() {
   const [file, setFile] = useState(null)
@@ -64,6 +66,11 @@ function AnalyzePage() {
       return
     }
 
+    if (jobDescription.trim().length > MAX_JD_LENGTH) {
+      setError('Job description cannot exceed 20,000 characters.')
+      return
+    }
+
     setSubmitting(true)
     try {
       const res = await createAnalysis({
@@ -85,7 +92,7 @@ function AnalyzePage() {
     <div className="space-y-8">
       <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900">
+          <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
             Analyze Resume
           </h1>
           <p className="mt-1 text-sm text-slate-600">
@@ -93,13 +100,10 @@ function AnalyzePage() {
             score, skill gaps, and tailored recommendations.
           </p>
         </div>
-        <Link
-          to="/history"
-          className="inline-flex w-fit items-center gap-2 rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-sm font-medium text-slate-700 shadow-sm transition-colors hover:bg-slate-50"
-        >
+        <Button to="/history" variant="secondary" className="w-fit">
           <History className="h-4 w-4 text-slate-500" aria-hidden="true" />
           View History
-        </Link>
+        </Button>
       </div>
 
       <form
@@ -119,28 +123,26 @@ function AnalyzePage() {
 
         <div className="grid gap-6 lg:grid-cols-2">
           <div className="space-y-5">
-            <div>
+            <FormField
+              id="resume-file"
+              label="1. Upload Resume PDF"
+              hint="Max 5 MB"
+            >
               <label
                 htmlFor="resume-file"
-                className="block text-sm font-medium text-slate-700"
-              >
-                Resume PDF (max 5 MB)
-              </label>
-              <label
-                htmlFor="resume-file"
-                className="mt-1.5 flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-slate-300 bg-slate-50/70 px-4 py-8 text-center transition-colors hover:border-indigo-400 hover:bg-indigo-50/30"
+                className="flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-slate-300 bg-slate-50/70 px-4 py-8 text-center transition-colors hover:border-indigo-400 hover:bg-indigo-50/30"
               >
                 <FileUp
                   className="h-8 w-8 text-indigo-600"
                   aria-hidden="true"
                 />
-                <span className="mt-2 text-sm font-medium text-slate-800">
+                <span className="mt-2 text-sm font-semibold text-slate-800">
                   {file ? file.name : 'Click to choose a PDF file'}
                 </span>
                 <span className="mt-1 text-xs text-slate-500">
                   {file
-                    ? `${(file.size / 1024).toFixed(1)} KB · Ready to upload`
-                    : 'Text-based PDF only, up to 5 MB'}
+                    ? `${(file.size / 1024).toFixed(1)} KB · Ready for analysis`
+                    : 'Text-based PDF only, parsed in memory'}
                 </span>
                 <input
                   id="resume-file"
@@ -150,15 +152,9 @@ function AnalyzePage() {
                   className="sr-only"
                 />
               </label>
-            </div>
+            </FormField>
 
-            <div>
-              <label
-                htmlFor="job-title"
-                className="block text-sm font-medium text-slate-700"
-              >
-                Target Job Title <span className="text-slate-400">(optional)</span>
-              </label>
+            <FormField id="job-title" label="Target Job Title" optional>
               <input
                 id="job-title"
                 type="text"
@@ -166,36 +162,30 @@ function AnalyzePage() {
                 value={jobTitle}
                 onChange={(e) => setJobTitle(e.target.value)}
                 placeholder="e.g. Full-Stack Software Engineer"
-                className="mt-1.5 block w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-900 placeholder-slate-400 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none"
+                className={INPUT_CLASSES}
               />
-            </div>
+            </FormField>
           </div>
 
-          <div className="flex flex-col">
-            <label
-              htmlFor="job-description"
-              className="block text-sm font-medium text-slate-700"
-            >
-              Job Description
-            </label>
+          <FormField
+            id="job-description"
+            label="2. Paste Job Description"
+            hint={`${jobDescription.length.toLocaleString()} / 20,000`}
+          >
             <textarea
               id="job-description"
-              rows={9}
+              rows={10}
               required
               value={jobDescription}
               onChange={(e) => setJobDescription(e.target.value)}
               placeholder="Paste the full job description, required skills, and responsibilities here..."
-              className="mt-1.5 block w-full flex-1 rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none"
+              className={INPUT_CLASSES}
             />
-          </div>
+          </FormField>
         </div>
 
         <div className="mt-6 flex items-center justify-end gap-3 border-t border-slate-100 pt-5">
-          <button
-            type="submit"
-            disabled={submitting}
-            className="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-60"
-          >
+          <Button type="submit" disabled={submitting} size="lg">
             {submitting ? (
               <>
                 <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
@@ -207,7 +197,7 @@ function AnalyzePage() {
                 Run Analysis
               </>
             )}
-          </button>
+          </Button>
         </div>
       </form>
 
