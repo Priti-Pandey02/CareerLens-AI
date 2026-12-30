@@ -1,6 +1,6 @@
 const axios = require("axios");
 
-const AI_REQUEST_TIMEOUT_MS = 30000;
+const AI_REQUEST_TIMEOUT_MS = 60000;
 
 class AIServiceError extends Error {
     constructor(message, statusCode = 502) {
